@@ -29,6 +29,22 @@ curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key --keyr
 # Update and install the Cloud SDK:
 sudo apt update && sudo apt install -y google-cloud-sdk
 
+# Install Azure CLI
+# Add the Microsoft package signing key:
+sudo mkdir -p -m 755 /etc/apt/keyrings
+curl -sLS https://packages.microsoft.com/keys/microsoft.asc \
+	| sudo gpg --dearmor --yes -o /etc/apt/keyrings/microsoft.gpg
+sudo chmod go+r /etc/apt/keyrings/microsoft.gpg
+# Add the azure-cli repo (deb822 format, as documented by Microsoft):
+echo "Types: deb
+URIs: https://packages.microsoft.com/repos/azure-cli/
+Suites: $(lsb_release -cs)
+Components: main
+Architectures: $(dpkg --print-architecture)
+Signed-by: /etc/apt/keyrings/microsoft.gpg" | sudo tee /etc/apt/sources.list.d/azure-cli.sources
+sudo apt update && sudo apt install -y azure-cli
+# Bash completion ships with the package at /etc/bash_completion.d/azure-cli
+
 # Install Heroku cli
 curl https://cli-assets.heroku.com/install-ubuntu.sh | sh
 heroku --version
@@ -36,6 +52,9 @@ heroku --version
 # Print instructions how to login to cli accounts
 echo "Login to Heroku account
 $ heroku login
+
+Login to Azure account (headless server, so use device code)
+$ az login --use-device-code
 
 Login to Google account
 $ gcloud auth login
