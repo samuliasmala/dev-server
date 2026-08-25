@@ -22,8 +22,14 @@ fi
 
 bash bootstrap-common.sh
 
-# Proactively handle out-of-memory situations
-sudo apt-get install systemd-oomd
+# Proactively handle out-of-memory situations. Not systemd-oomd: it only
+# watches user@.service cgroups, and dev work runs under session-*.scope.
+sudo apt install -y earlyoom
+# MainThread is Node's own thread name, so it matches every VS Code language server.
+sudo tee /etc/default/earlyoom >/dev/null <<'EOF'
+EARLYOOM_ARGS="-r 3600 -m 15 -s 15 --avoid ^(sshd|mosh-server|herdr|claude|systemd|init|dockerd|containerd)$ --prefer ^(MainThread|chrome|headless_shell|next-server|node)$"
+EOF
+sudo systemctl restart earlyoom
 
 # Authenticate GitHub CLI using the PAT
 gh auth login --with-token < ~/.config/github.pat
