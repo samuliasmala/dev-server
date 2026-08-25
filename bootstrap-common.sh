@@ -95,6 +95,10 @@ complete -o default -F _pnpm_completion pn" >> ~/.bashrc
 # Use Python3 as default Python
 sudo ln -s /usr/bin/python3 /usr/bin/python
 
+# Install .NET SDK 8 from the Ubuntu feed, which lands it on the default PATH.
+# The dotnet-install.sh tarball goes to ~/.dotnet, which nothing adds to PATH.
+sudo apt install -y dotnet-sdk-8.0
+
 # DATABASES
 # Install databases
 sudo apt install -y postgresql-16 postgresql-contrib-16 postgresql-16-pgvector redis mysql-server
