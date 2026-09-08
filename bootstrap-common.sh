@@ -153,6 +153,9 @@ sudo mkdir -p -m 755 /etc/apt/keyrings \
 # Install Claude Code
 curl -fsSL https://claude.ai/install.sh | bash
 
+# Install Codex
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+
 # Install Oh my tmux
 curl -fsSL "https://github.com/gpakosz/.tmux/raw/refs/heads/master/install.sh#$(date +%s)" | bash
 
@@ -161,4 +164,5 @@ echo "Run '. .profile' to source .profile (which sources .bashrc etc.) to enable
 echo "Next:
 - Login to GitHub CLI: gh auth login
 - Login to Docker: docker login
-- Login to Claude Code: claude login"
+- Login to Claude Code: claude login
+- Login to Codex: codex login"

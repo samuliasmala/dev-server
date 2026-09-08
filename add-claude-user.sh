@@ -80,6 +80,9 @@ run_as_user gh config set git_protocol ssh --host github.com
 # Install Claude Code for the new user
 run_as_user bash -c "curl -fsSL https://claude.ai/install.sh | bash"
 
+# Install Codex for the new user
+run_as_user bash -c "curl -fsSL https://chatgpt.com/codex/install.sh | sh"
+
 # Install nvm
 run_as_user bash -c "wget -qO- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.4/install.sh | bash"
 
@@ -96,4 +99,5 @@ sudo -u "$USERNAME" tee "/home/$USERNAME/TODO.md" > /dev/null <<"EOF"
 
 - Login to GitHub CLI: gh auth login
 - Login to Claude Code: claude login
+- Login to Codex: codex login
 EOF
