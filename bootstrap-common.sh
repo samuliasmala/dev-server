@@ -150,6 +150,13 @@ sudo mkdir -p -m 755 /etc/apt/keyrings \
 	&& sudo apt update \
 	&& sudo apt install gh -y
 
+# Install glow (markdown renderer) from the Charm apt repository
+sudo mkdir -p -m 755 /etc/apt/keyrings
+curl -fsSL https://repo.charm.sh/apt/gpg.key | sudo gpg --dearmor --yes -o /etc/apt/keyrings/charm.gpg
+sudo chmod go+r /etc/apt/keyrings/charm.gpg
+echo "deb [signed-by=/etc/apt/keyrings/charm.gpg] https://repo.charm.sh/apt/ * *" | sudo tee /etc/apt/sources.list.d/charm.list > /dev/null
+sudo apt update && sudo apt install -y glow
+
 # Install Claude Code
 curl -fsSL https://claude.ai/install.sh | bash
 
