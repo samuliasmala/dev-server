@@ -1,5 +1,6 @@
 #!/bin/bash
 # Script to create development environment for Claude Code on Ubuntu
+# Usage: bootstrap-claude.sh [--no-db] [--no-docker]
 
 if [ ! -f ~/.config/github.pat ]; then
   echo "Error: ~/.config/github.pat not found."
@@ -20,7 +21,7 @@ if [ ! -f ~/.config/github.pat ]; then
   exit 1
 fi
 
-bash bootstrap-common.sh
+bash bootstrap-common.sh "$@" || exit 1
 
 # Proactively handle out-of-memory situations. Not systemd-oomd: it only
 # watches user@.service cgroups, and dev work runs under session-*.scope.
@@ -50,6 +51,14 @@ echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-swappiness.conf
 
 # Give Claude Code a browser (see script for the nvm/PATH caveats)
 bash install-playwright-mcp.sh
+
+# Install Herdr and its agent integrations
+curl -fsSL https://herdr.dev/install.sh | sh
+~/.local/bin/herdr integration install claude
+~/.local/bin/herdr integration install codex
+
+# Install CodeRabbit CLI
+curl -fsSL https://cli.coderabbit.ai/install.sh | sh
 
 cat >> ~/.bashrc_local <<"EOF"
 # Override Git author and committer in .gitconfig
