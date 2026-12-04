@@ -43,22 +43,75 @@ Then do following steps (should be added to script at some point)
 - Add log rotation config to `/etc/logrotate.d/pm2` (example in `configs/logrotate`)
 
 
-### Multipass VM or cloud server (cloud-init)
+### Multipass dev server
 
-`cloud-init.yaml` creates the `asmala` user (SSH keys imported from GitHub), clones this repository and runs `bootstrap-system.sh` on first boot. Give it as user data when creating a cloud server, or to Multipass:
+A local Ubuntu VM created with [Multipass](https://canonical.com/multipass). `cloud-init.yaml` creates the `asmala` user (SSH keys imported from GitHub), clones this repository and runs `bootstrap-system.sh` on first boot.
+
+#### Create the VM
 
 ```bash
 # First boot upgrades and installs packages, which exceeds the default 5 min timeout
 # If repo is on WSL copy cloud-init.yaml to host and execute commands from PowerShell
 multipass launch 26.04 --name dev --cpus 8 --memory 32G --disk 512G --timeout 1800 --cloud-init cloud-init.yaml
-multipass shell dev
-sudo -iu asmala
+
+# Check that the first boot setup finished ("status: done")
+multipass exec dev -- cloud-init status --wait
 ```
 
-Then as `asmala`:
+If the status is `error`, see `/var/log/cloud-init-output.log` in the VM.
 
-- Create an SSH key and add it to GitHub: `ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -C "$USER@$HOSTNAME"`
-- Run `cd dev-server && ./bootstrap-claude.sh` (or `bootstrap-common.sh` for a plain development machine)
+#### Log in
+
+| Method | Command | Notes |
+|---|---|---|
+| Multipass shell | `multipass shell dev`, then `sudo -iu asmala` | Always works from the host. Logs in as `ubuntu`, hence the `sudo`. |
+| SSH | `ssh asmala@<ip>` | IP from `multipass info dev`. Needs a private key whose public key is on GitHub (imported on first boot). |
+| Tailscale | `ssh asmala@dev` or `mosh asmala@dev` | From any device in the tailnet, also WSL and mobile. Needs `sudo tailscale up` in the VM first. |
+
+Password login is disabled. To allow another key, append its public key to `/home/asmala/.ssh/authorized_keys`. VS Code connects with the Remote - SSH extension using either SSH address.
+
+#### Finish the installation
+
+Run as `asmala` in the VM:
+
+1. Connect to Tailscale and open the printed login link: `sudo tailscale up`
+1. Create an SSH key: `ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -C "$USER@$HOSTNAME"`
+1. Add the public key (`cat ~/.ssh/id_ed25519.pub`) to [GitHub](https://github.com/settings/keys) and test it: `ssh -T git@github.com`
+1. Save a GitHub token to `~/.config/github.pat` (only for `bootstrap-claude.sh`, which prints the instructions if the file is missing)
+1. Run the bootstrap: `cd ~/dev-server && git pull && ./bootstrap-claude.sh` (or `./bootstrap-common.sh` for a plain development machine)
+1. Log out and back in to get the new `PATH` and the `docker` group
+1. Log in to the tools: `docker login`, `claude login`, `codex login`
+
+#### Transfer files
+
+Between the host and the VM:
+
+```bash
+# Copy to the VM (-r for directories). Files are written as ubuntu, so use a path ubuntu can write to
+multipass transfer notes.txt dev:/home/ubuntu/
+# Copy from the VM
+multipass transfer dev:/home/ubuntu/notes.txt .
+
+# Or over SSH straight to asmala's home
+scp notes.txt asmala@<ip>:
+rsync -a project/ asmala@<ip>:project/
+
+# Or share a host directory (on Windows first: multipass set local.privileged-mounts=true)
+multipass mount C:\Users\me\share dev:/mnt/share
+```
+
+From another server over Tailscale, run on that server. No key setup is needed if its public key is on GitHub:
+
+```bash
+# Example: copy only the .env files, keeping the directory structure. Clone the repositories in the VM first
+rsync -am --exclude='node_modules/' --exclude='.cache/' --exclude='.nvm/' \
+  --include='*/' --include='.env*' --exclude='*' \
+  ~/ asmala@dev:
+```
+
+### Cloud server (cloud-init)
+
+Give `cloud-init.yaml` as user data when creating the server, log in with `ssh asmala@<ip>` and follow _Finish the installation_ above.
 
 ### Bootstrap scripts
 
