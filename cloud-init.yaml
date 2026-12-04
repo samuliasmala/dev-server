@@ -1,0 +1,22 @@
+#cloud-config
+# First-boot setup for a Multipass VM or a cloud server, see README.md.
+# Works only for the system level: the user-level bootstrap needs an SSH key
+# registered on GitHub, so it is run by hand after the first login.
+
+users:
+  - default
+  - name: asmala
+    shell: /bin/bash
+    groups: sudo
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_import_id:
+      - gh:samuliasmala
+
+package_update: true
+packages:
+  - git
+
+runcmd:
+  - runuser -u asmala -- git clone https://github.com/samuliasmala/dev-server.git /home/asmala/dev-server
+  - runuser -u asmala -- git -C /home/asmala/dev-server remote set-url origin git@github.com:samuliasmala/dev-server.git
+  - bash /home/asmala/dev-server/bootstrap-system.sh

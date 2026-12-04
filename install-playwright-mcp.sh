@@ -23,7 +23,8 @@ claude mcp add --scope user playwright -- \
 
 # The server pins its own Playwright version, so it needs its own browser build
 # rather than whatever a project's @playwright/test happens to have downloaded.
-playwright-mcp install-browser chrome-for-testing
+# --with-deps: a fresh server image lacks the shared libraries and fonts Chrome needs.
+playwright-mcp install-browser --with-deps chrome-for-testing
 
 # Snapshots and screenshots land in ./.playwright-mcp of whatever directory the
 # server runs in, which is the repo root of the project Claude was started in.

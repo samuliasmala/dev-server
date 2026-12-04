@@ -20,7 +20,7 @@ if [ ! -f ~/.config/github.pat ]; then
   exit 1
 fi
 
-bash bootstrap-common.sh
+bash bootstrap-common.sh || exit 1
 
 # Proactively handle out-of-memory situations. Not systemd-oomd: it only
 # watches user@.service cgroups, and dev work runs under session-*.scope.

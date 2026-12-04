@@ -43,6 +43,28 @@ Then do following steps (should be added to script at some point)
 - Add log rotation config to `/etc/logrotate.d/pm2` (example in `configs/logrotate`)
 
 
+### Multipass VM or cloud server (cloud-init)
+
+`cloud-init.yaml` creates the `asmala` user (SSH keys imported from GitHub), clones this repository and runs `bootstrap-system.sh` on first boot. Give it as user data when creating a cloud server, or to Multipass:
+
+```bash
+# First boot upgrades and installs packages, which exceeds the default 5 min timeout
+multipass launch 26.04 --name dev --cpus 4 --memory 8G --disk 60G --timeout 1800 --cloud-init cloud-init.yaml
+multipass shell dev
+sudo -iu asmala
+```
+
+Then as `asmala`:
+
+- Create an SSH key and add it to GitHub: `ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -C "$USER@$HOSTNAME"`
+- Run `cd dev-server && ./bootstrap-claude.sh` (or `bootstrap-common.sh` for a plain development machine)
+
+### Bootstrap scripts
+
+- `bootstrap-system.sh`: system-level setup (packages, firewall, SSH hardening, locale, databases, Docker). Needs no user account or GitHub access and is safe to re-run.
+- `bootstrap-common.sh`: runs `bootstrap-system.sh`, then the user-level setup (dotfiles, Node, CLI tools). Needs an SSH key registered on GitHub.
+- `bootstrap-claude.sh`: runs `bootstrap-common.sh`, then the Claude Code server extras.
+
 ### Real Ubuntu
 
 - Put ssh keyfiles and configs to `~/.ssh` directory: `tar xvf ssh-keys.tar.gz`
