@@ -19,5 +19,4 @@ packages:
 runcmd:
   - runuser -u asmala -- git clone https://github.com/samuliasmala/dev-server.git /home/asmala/dev-server
   - runuser -u asmala -- git -C /home/asmala/dev-server remote set-url origin git@github.com:samuliasmala/dev-server.git
-  # Drop the flags to also get PostgreSQL, MySQL, Redis and Docker
-  - bash /home/asmala/dev-server/bootstrap-system.sh --no-db --no-docker
+  - bash /home/asmala/dev-server/bootstrap-system.sh

@@ -3,8 +3,6 @@
 # so cloud-init can run it as root on first boot (see cloud-init.yaml).
 # Safe to re-run: bootstrap-common.sh calls it again on every run.
 
-source "$(dirname "${BASH_SOURCE[0]}")/bootstrap-flags.sh"
-
 # cloud-init has no TTY, and sudo's env_reset drops an exported DEBIAN_FRONTEND
 apt_get() { sudo env DEBIAN_FRONTEND=noninteractive apt-get "$@"; }
 
@@ -46,24 +44,17 @@ echo fs.inotify.max_user_watches=524288 | sudo tee /etc/sysctl.d/60-inotify.conf
 # Use Python3 as default Python
 sudo ln -sf /usr/bin/python3 /usr/bin/python
 
-# Install .NET SDK 10 from the Ubuntu feed, which lands it on the default PATH.
-# The dotnet-install.sh tarball goes to ~/.dotnet, which nothing adds to PATH.
-apt_get install -y dotnet-sdk-10.0
+# DATABASES
+# Unversioned: Ubuntu 24.04 ships PostgreSQL 16, 26.04 ships 18
+apt_get install -y postgresql postgresql-contrib redis mysql-server
+PG_MAJOR=$(ls /usr/lib/postgresql | sort -n | tail -1)
+apt_get install -y "postgresql-$PG_MAJOR-pgvector"
+# Databases not started automatically after install in WSL
+sudo service postgresql start
+sudo service mysql start
 
-if [ "$INSTALL_DB" -eq 1 ]; then
-  # Unversioned: Ubuntu 24.04 ships PostgreSQL 16, 26.04 ships 18
-  apt_get install -y postgresql postgresql-contrib redis mysql-server
-  PG_MAJOR=$(ls /usr/lib/postgresql | sort -n | tail -1)
-  apt_get install -y "postgresql-$PG_MAJOR-pgvector"
-  # Databases not started automatically after install in WSL
-  sudo service postgresql start
-  sudo service mysql start
-fi
-
-if [ "$INSTALL_DOCKER" -eq 1 ]; then
-  # get.docker.com warns and sleeps 20 s when Docker is already installed
-  command -v docker >/dev/null || curl https://get.docker.com | bash
-fi
+# Install Docker (get.docker.com warns and sleeps 20 s when it is already installed)
+command -v docker >/dev/null || curl https://get.docker.com | bash
 
 # Install GitHub CLI
 sudo mkdir -p -m 755 /etc/apt/keyrings \
@@ -74,6 +65,11 @@ sudo mkdir -p -m 755 /etc/apt/keyrings \
 	&& echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
 	&& apt_get update \
 	&& apt_get install gh -y
+
+# Install glow (Markdown reader) from Charm's repo: Ubuntu 24.04 has no glow package
+curl -fsSL https://repo.charm.sh/apt/gpg.key | sudo gpg --dearmor --yes -o /etc/apt/keyrings/charm.gpg
+echo "deb [signed-by=/etc/apt/keyrings/charm.gpg] https://repo.charm.sh/apt/ * *" | sudo tee /etc/apt/sources.list.d/charm.list > /dev/null
+apt_get update && apt_get install -y glow
 
 # Install Tailscale
 command -v tailscale >/dev/null || curl -fsSL https://tailscale.com/install.sh | sh

@@ -9,7 +9,7 @@ sudo tee /etc/wsl.conf <<EOF
 options = "metadata,umask=002,fmask=011"
 EOF
 
-bash bootstrap-common.sh "$@"
+bash bootstrap-common.sh
 
 # Start services when logging in if not started already
 echo "

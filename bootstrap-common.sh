@@ -1,8 +1,6 @@
 #!/bin/bash
-# Usage: bootstrap-common.sh [--no-db] [--no-docker]
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$SCRIPT_DIR/bootstrap-flags.sh"
 
 # Check that .ssh folder exists
 if [ ! -e $HOME/.ssh/id_ed25519 ]; then
@@ -19,7 +17,7 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-bash "$SCRIPT_DIR/bootstrap-system.sh" "$@"
+bash "$SCRIPT_DIR/bootstrap-system.sh"
 
 # Move to home directory, required at least to install dotfiles
 cd
@@ -75,45 +73,40 @@ curl -fsSL https://bun.sh/install | bash
 # Install uv
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Install SQL Server tools: sqlpackage (dacpac deploys) and go-sqlcmd
-dotnet tool install -g microsoft.sqlpackage
+# Install go-sqlcmd (SQL Server client)
 curl -fsSL https://github.com/microsoft/go-sqlcmd/releases/latest/download/sqlcmd-linux-amd64.tar.bz2 | tar -xj -C ~/.local/bin sqlcmd
 
-if [ "$INSTALL_DB" -eq 1 ]; then
-  # Configure Postgresql
-  # Create Postgres database and user
-  sudo -u postgres createuser -s $USER
-  sudo -u postgres psql -c "CREATE DATABASE $USER WITH ENCODING 'UTF8';"
-  sudo -u postgres psql -c "ALTER USER $USER WITH ENCRYPTED PASSWORD 'pswd';"
-  # Enable passwordless access
-  echo "localhost:5432:*:$USER:pswd" > ~/.pgpass && chmod 0600 ~/.pgpass
+# Configure Postgresql
+# Create Postgres database and user
+sudo -u postgres createuser -s $USER
+sudo -u postgres psql -c "CREATE DATABASE $USER WITH ENCODING 'UTF8';"
+sudo -u postgres psql -c "ALTER USER $USER WITH ENCRYPTED PASSWORD 'pswd';"
+# Enable passwordless access
+echo "localhost:5432:*:$USER:pswd" > ~/.pgpass && chmod 0600 ~/.pgpass
 
-  # Configure MySQL
-  sudo mysql -u root --execute="CREATE USER '$USER'@'localhost' IDENTIFIED BY 'pswd';"
-  sudo mysql -u root --execute="CREATE DATABASE $USER;"
-  sudo mysql -u root --execute="GRANT ALL PRIVILEGES ON * . * TO '$USER'@'localhost';"
-  sudo mysql -u root --execute="FLUSH PRIVILEGES;"
-  # Enable passwordless access
-  echo "[client]
+# Configure MySQL
+sudo mysql -u root --execute="CREATE USER '$USER'@'localhost' IDENTIFIED BY 'pswd';"
+sudo mysql -u root --execute="CREATE DATABASE $USER;"
+sudo mysql -u root --execute="GRANT ALL PRIVILEGES ON * . * TO '$USER'@'localhost';"
+sudo mysql -u root --execute="FLUSH PRIVILEGES;"
+# Enable passwordless access
+echo "[client]
 user = $USER
 password = pswd" > ~/.my.cnf && chmod 0600 ~/.my.cnf
 
-  # APP SPECIFIC SETTINGS
-  # Kuura
-  sudo -u postgres createuser -s kuura
-  sudo -u postgres psql -c "ALTER USER kuura WITH ENCRYPTED PASSWORD 'kuurataan_kunnolla';"
-  echo "localhost:5432:*:kuura:kuurataan_kunnolla" >> ~/.pgpass
+# APP SPECIFIC SETTINGS
+# Kuura
+sudo -u postgres createuser -s kuura
+sudo -u postgres psql -c "ALTER USER kuura WITH ENCRYPTED PASSWORD 'kuurataan_kunnolla';"
+echo "localhost:5432:*:kuura:kuurataan_kunnolla" >> ~/.pgpass
 
-  # Restart Postgres to apply config changes
-  sudo service postgresql restart
-fi
+# Restart Postgres to apply config changes
+sudo service postgresql restart
 
-if [ "$INSTALL_DOCKER" -eq 1 ]; then
-  sudo usermod -aG docker $USER
-  # Install Docker completions (bash-completion package is required)
-  mkdir -p ~/.local/share/bash-completion/completions
-  docker completion bash > ~/.local/share/bash-completion/completions/docker
-fi
+sudo usermod -aG docker $USER
+# Install Docker completions (bash-completion package is required)
+mkdir -p ~/.local/share/bash-completion/completions
+docker completion bash > ~/.local/share/bash-completion/completions/docker
 
 # Install Claude Code
 curl -fsSL https://claude.ai/install.sh | bash
@@ -126,8 +119,6 @@ echo "Run '. .profile' to source .profile (which sources .bashrc etc.) to enable
 echo "Next:
 - Connect to Tailscale: sudo tailscale up
 - Login to GitHub CLI: gh auth login
+- Login to Docker: docker login
 - Login to Claude Code: claude login
 - Login to Codex: codex login"
-if [ "$INSTALL_DOCKER" -eq 1 ]; then
-  echo "- Login to Docker: docker login"
-fi

@@ -57,15 +57,13 @@ sudo -iu asmala
 Then as `asmala`:
 
 - Create an SSH key and add it to GitHub: `ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -C "$USER@$HOSTNAME"`
-- Run `cd dev-server && ./bootstrap-claude.sh --no-db --no-docker` (or `bootstrap-common.sh` for a plain development machine)
+- Run `cd dev-server && ./bootstrap-claude.sh` (or `bootstrap-common.sh` for a plain development machine)
 
 ### Bootstrap scripts
 
-- `bootstrap-system.sh`: system-level setup (packages, firewall, SSH hardening, locale). Needs no user account or GitHub access and is safe to re-run.
+- `bootstrap-system.sh`: system-level setup (packages, firewall, SSH hardening, locale, databases, Docker). Needs no user account or GitHub access and is safe to re-run.
 - `bootstrap-common.sh`: runs `bootstrap-system.sh`, then the user-level setup (dotfiles, Node, CLI tools). Needs an SSH key registered on GitHub.
 - `bootstrap-claude.sh`: runs `bootstrap-common.sh`, then the Claude Code server extras.
-
-All three take `--no-db` (skip PostgreSQL, MySQL and Redis) and `--no-docker`.
 
 ### Real Ubuntu
 
