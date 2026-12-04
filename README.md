@@ -49,7 +49,8 @@ Then do following steps (should be added to script at some point)
 
 ```bash
 # First boot upgrades and installs packages, which exceeds the default 5 min timeout
-multipass launch 26.04 --name dev --cpus 4 --memory 8G --disk 60G --timeout 1800 --cloud-init cloud-init.yaml
+# If repo is on WSL copy cloud-init.yaml to host and execute commands from PowerShell
+multipass launch 26.04 --name dev --cpus 8 --memory 32G --disk 512G --timeout 1800 --cloud-init cloud-init.yaml
 multipass shell dev
 sudo -iu asmala
 ```
