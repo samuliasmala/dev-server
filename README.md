@@ -45,7 +45,7 @@ Then do following steps (should be added to script at some point)
 
 ### Multipass dev server
 
-A local Ubuntu VM created with [Multipass](https://canonical.com/multipass). `cloud-init.yaml` creates the `asmala` user (SSH keys imported from GitHub), clones this repository and runs `bootstrap-system.sh` on first boot.
+A local Ubuntu VM created with [Multipass](https://canonical.com/multipass). `cloud-init.yaml` creates the `asmala` user (no SSH keys), clones this repository and runs `bootstrap-system.sh` on first boot.
 
 #### Create the VM
 
@@ -65,10 +65,10 @@ If the status is `error`, see `/var/log/cloud-init-output.log` in the VM.
 | Method | Command | Notes |
 |---|---|---|
 | Multipass shell | `multipass shell dev`, then `sudo -iu asmala` | Always works from the host. Logs in as `ubuntu`, hence the `sudo`. |
-| SSH | `ssh asmala@<ip>` | IP from `multipass info dev`. Needs a private key whose public key is on GitHub (imported on first boot). |
+| SSH | `ssh asmala@<ip>` | IP from `multipass info dev`. Needs a public key in `authorized_keys`, see below. |
 | Tailscale | `ssh asmala@dev` or `mosh asmala@dev` | From any device in the tailnet, also WSL and mobile. Needs `sudo tailscale up` in the VM first. |
 
-Password login is disabled. To allow another key, append its public key to `/home/asmala/.ssh/authorized_keys`. VS Code connects with the Remote - SSH extension using either SSH address.
+Password login is disabled and no keys are installed on first boot. To allow a key, append its public key to `/home/asmala/.ssh/authorized_keys` (e.g. via `multipass shell dev`). VS Code connects with the Remote - SSH extension using either SSH address.
 
 #### Finish the installation
 
@@ -100,7 +100,7 @@ rsync -a project/ asmala@<ip>:project/
 multipass mount C:\Users\me\share dev:/mnt/share
 ```
 
-From another server over Tailscale, run on that server. No key setup is needed if its public key is on GitHub:
+From another server over Tailscale, run on that server. Its public key must be in `authorized_keys` first:
 
 ```bash
 # Example: copy only the .env files, keeping the directory structure. Clone the repositories in the VM first
@@ -111,7 +111,7 @@ rsync -am --exclude='node_modules/' --exclude='.cache/' --exclude='.nvm/' \
 
 ### Cloud server (cloud-init)
 
-Give `cloud-init.yaml` as user data when creating the server, log in with `ssh asmala@<ip>` and follow _Finish the installation_ above.
+Give `cloud-init.yaml` as user data when creating the server. `asmala` gets no SSH keys, so log in as the default user with the key chosen in the provider's console (`ssh ubuntu@<ip>`), add your public key to `/home/asmala/.ssh/authorized_keys` and follow _Finish the installation_ above.
 
 ### Bootstrap scripts
 
