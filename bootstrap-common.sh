@@ -48,10 +48,7 @@ wget -qO- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.4/install.sh | bash
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" # This loads nvm
 
-# Set Node default global packages which are installed with nvm install
-echo "pm2" > $NVM_DIR/default-packages
-
-# Install Node 24 and default packages
+# Install Node 24
 nvm install --no-progress 24
 
 # Install pnpm and add completions.

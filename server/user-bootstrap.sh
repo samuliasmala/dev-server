@@ -19,13 +19,4 @@ wget -qO- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" # This loads nvm
 
-# Set Node default global packages which are installed with nvm install
-[ "$(whoami)" = "pm" ] && echo "pm2" > $NVM_DIR/default-packages
-
-# Install Node 20 and default packages
-nvm install --no-progress 20
-
 ln -s /opt/www
-
-# Display command to execute to start pm on reboot
-[ "$(whoami)" = "pm" ] && pm2 startup
