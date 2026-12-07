@@ -50,11 +50,3 @@ echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-swappiness.conf
 
 # Give Claude Code a browser (see script for the nvm/PATH caveats)
 bash install-playwright-mcp.sh
-
-cat >> ~/.bashrc_local <<"EOF"
-# Override Git author and committer in .gitconfig
-export GIT_AUTHOR_NAME="Samuli's Claude"
-export GIT_COMMITTER_NAME="Samuli's Claude"
-export GIT_AUTHOR_EMAIL="samuli.asmala@gmail.com"
-export GIT_COMMITTER_EMAIL="samuli.asmala@gmail.com"
-EOF
