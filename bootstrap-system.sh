@@ -31,6 +31,13 @@ sudo yes | sudo ufw enable
 echo "Europe/Helsinki" | sudo tee /etc/timezone
 sudo ln -sf /usr/share/zoneinfo/Europe/Helsinki /etc/localtime
 
+# A VM whose host sleeps wakes up with its clock behind by the sleep time, and
+# Ubuntu's chrony steps the clock only on its first updates (makestep 1 3)
+if [ -d /etc/chrony/conf.d ]; then
+	echo "makestep 1 -1" | sudo tee /etc/chrony/conf.d/vm-step.conf
+	sudo systemctl restart chrony
+fi
+
 # Disable bash bell
 sudo sed -i 's/# set bell-style none/set bell-style none/' /etc/inputrc
 

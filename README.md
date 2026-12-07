@@ -81,7 +81,7 @@ Give `cloud-init.yaml` as user data when creating the server. `asmala` gets no S
 
 ### Bootstrap scripts
 
-- `bootstrap-system.sh`: system-level setup (packages, firewall, SSH hardening, locale, databases, Docker). Needs no user account or GitHub access and is safe to re-run.
+- `bootstrap-system.sh`: system-level setup (packages, firewall, SSH hardening, locale, clock sync, databases, Docker). Needs no user account or GitHub access and is safe to re-run.
 - `bootstrap-common.sh`: runs `bootstrap-system.sh`, then the user-level setup (dotfiles, Node, CLI tools). Needs an SSH key registered on GitHub.
 - `bootstrap-devbox.sh`: runs `bootstrap-common.sh`, then the devbox extras (earlyoom, swap, GitHub CLI login, Playwright MCP).
 - `bootstrap-wsl2.sh`: WSL2 setup (`wsl.conf`, systemd check), then runs `bootstrap-common.sh`.
