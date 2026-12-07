@@ -1,5 +1,5 @@
 #!/bin/bash
-# Script to add a user to a claude-type server
+# Script to add a user to a devbox server
 
 if [ $# -ne 4 ]; then
   echo "Usage: $0 <username> <git-name> <git-email> <dotfiles-path>"

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Script to create development environment for Claude Code on Ubuntu
+# Script to create a devbox development environment on Ubuntu
 
 if [ ! -f ~/.config/github.pat ]; then
   echo "Error: ~/.config/github.pat not found."

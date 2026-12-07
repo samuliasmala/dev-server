@@ -77,8 +77,8 @@ Run as `asmala` in the VM:
 1. Connect to Tailscale and open the printed login link: `sudo tailscale up`
 1. Create an SSH key: `ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -C "$USER@$HOSTNAME"`
 1. Add the public key (`cat ~/.ssh/id_ed25519.pub`) to [GitHub](https://github.com/settings/keys) and test it: `ssh -T git@github.com`
-1. Save a GitHub token to `~/.config/github.pat` (only for `bootstrap-claude.sh`, which prints the instructions if the file is missing)
-1. Run the bootstrap: `cd ~/dev-server && git pull && ./bootstrap-claude.sh` (or `./bootstrap-common.sh` for a plain development machine)
+1. Save a GitHub token to `~/.config/github.pat` (only for `bootstrap-devbox.sh`, which prints the instructions if the file is missing)
+1. Run the bootstrap: `cd ~/dev-server && git pull && ./bootstrap-devbox.sh` (or `./bootstrap-common.sh` for a plain development machine)
 1. Log out and back in to get the new `PATH` and the `docker` group
 1. Log in to the tools: `docker login`, `claude login`, `codex login`
 
@@ -117,7 +117,7 @@ Give `cloud-init.yaml` as user data when creating the server. `asmala` gets no S
 
 - `bootstrap-system.sh`: system-level setup (packages, firewall, SSH hardening, locale, databases, Docker). Needs no user account or GitHub access and is safe to re-run.
 - `bootstrap-common.sh`: runs `bootstrap-system.sh`, then the user-level setup (dotfiles, Node, CLI tools). Needs an SSH key registered on GitHub.
-- `bootstrap-claude.sh`: runs `bootstrap-common.sh`, then the Claude Code server extras.
+- `bootstrap-devbox.sh`: runs `bootstrap-common.sh`, then the devbox extras.
 
 ### Real Ubuntu
 
