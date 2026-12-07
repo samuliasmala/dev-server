@@ -22,7 +22,7 @@ echo "
 sudo service postgresql status > /dev/null || sudo service postgresql start
 sudo service mysql status > /dev/null || sudo service mysql start
 sudo service redis-server status > /dev/null || sudo service redis-server start
-" >> ~/.bashrc_local
+" >> ~/.bashrc
 
 # Disable 'Utmp slot not found' message when closing screen window
 echo "
@@ -32,7 +32,7 @@ deflogin off" >> ~/.screenrc
 # Enable applications to open in Windows browser (requires wslu package)
 sudo apt install -y wslu
 
-cat >> ~/.bashrc_local <<"EOF"
+cat >> ~/.bashrc <<"EOF"
 
 # Add BROWSER environment variable to open links in Windows browser (requires wslu)
 export BROWSER=wslview
@@ -40,7 +40,7 @@ EOF
 
 # The X Server
 # Instructions from https://www.gregbrisebois.com/posts/chromedriver-in-wsl2/
-cat >> ~/.bashrc_local <<"EOF"
+cat >> ~/.bashrc <<"EOF"
 
 # Add DISPLAY environment variable to tell GUI applications at which IP
 # address the X Server is that we want to use
