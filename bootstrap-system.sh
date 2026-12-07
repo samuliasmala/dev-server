@@ -49,9 +49,6 @@ sudo ln -sf /usr/bin/python3 /usr/bin/python
 apt_get install -y postgresql postgresql-contrib redis mysql-server
 PG_MAJOR=$(ls /usr/lib/postgresql | sort -n | tail -1)
 apt_get install -y "postgresql-$PG_MAJOR-pgvector"
-# Databases not started automatically after install in WSL
-sudo service postgresql start
-sudo service mysql start
 
 # Install Docker (get.docker.com warns and sleeps 20 s when it is already installed)
 command -v docker >/dev/null || curl https://get.docker.com | bash

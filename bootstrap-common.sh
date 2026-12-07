@@ -97,9 +97,6 @@ sudo -u postgres createuser -s kuura
 sudo -u postgres psql -c "ALTER USER kuura WITH ENCRYPTED PASSWORD 'kuurataan_kunnolla';"
 echo "localhost:5432:*:kuura:kuurataan_kunnolla" >> ~/.pgpass
 
-# Restart Postgres to apply config changes
-sudo service postgresql restart
-
 sudo usermod -aG docker $USER
 # Install Docker completions (bash-completion package is required)
 mkdir -p ~/.local/share/bash-completion/completions

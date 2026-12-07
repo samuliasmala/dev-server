@@ -14,7 +14,7 @@ export PATH="$HOME/.local/bin:$PATH"
 npm install -g --prefix ~/.local @playwright/mcp
 
 # User scope, so the tools are there in every project including the throwaway
-# worktrees /jira-implement creates (local scope is keyed by directory path).
+# worktrees kuura:implement creates (local scope is keyed by directory path).
 # --browser chromium: the default is the Chrome channel, which expects Google
 # Chrome at /opt/google/chrome/chrome and isn't installed on these machines.
 claude mcp remove playwright -s user >/dev/null 2>&1

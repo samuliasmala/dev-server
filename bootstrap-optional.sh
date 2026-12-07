@@ -2,18 +2,15 @@
 # Optional packages not installed by default
 
 # Install Pypy (faster Python interpreter)
-sudo add-apt-repository -y ppa:pypy/ppa
 sudo apt install -y pypy3
 
-# Install Google Cloud SDK
-# Add the Cloud SDK distribution URI as a package source:
-echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | sudo tee -a /etc/apt/sources.list.d/google-cloud-sdk.list
-# Make sure you have apt-transport-https installed:
-sudo apt install -y apt-transport-https ca-certificates
-# Import the Google Cloud public key:
-curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key --keyring /usr/share/keyrings/cloud.google.gpg add -
-# Update and install the Cloud SDK:
-sudo apt update && sudo apt install -y google-cloud-sdk
+# Install Google Cloud CLI
+sudo mkdir -p -m 755 /etc/apt/keyrings
+curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg \
+	| sudo gpg --dearmor --yes -o /etc/apt/keyrings/cloud.google.gpg
+sudo chmod go+r /etc/apt/keyrings/cloud.google.gpg
+echo "deb [signed-by=/etc/apt/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | sudo tee /etc/apt/sources.list.d/google-cloud-sdk.list
+sudo apt update && sudo apt install -y google-cloud-cli
 
 # Install Azure CLI
 # Add the Microsoft package signing key:
