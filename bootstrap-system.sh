@@ -36,6 +36,31 @@ sudo ln -sf /usr/share/zoneinfo/Europe/Helsinki /etc/localtime
 if [ -d /etc/chrony/conf.d ]; then
 	echo "makestep 1 -1" | sudo tee /etc/chrony/conf.d/vm-step.conf
 	sudo systemctl restart chrony
+	# chrony polls up to every 17 min, so check all sources each minute to catch the jump soon after wake
+	sudo tee /etc/systemd/system/chrony-burst.service > /dev/null <<'EOF'
+[Unit]
+Description=Measure all NTP sources now to catch clock jumps after host sleep
+After=chrony.service
+Requisite=chrony.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/chronyc burst 4/4
+EOF
+	sudo tee /etc/systemd/system/chrony-burst.timer > /dev/null <<'EOF'
+[Unit]
+Description=Measure all NTP sources every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
+EOF
+	sudo systemctl daemon-reload
+	sudo systemctl enable --now chrony-burst.timer
 fi
 
 # Disable bash bell
