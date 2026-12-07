@@ -83,28 +83,19 @@ Give `cloud-init.yaml` as user data when creating the server. `asmala` gets no S
 
 - `bootstrap-system.sh`: system-level setup (packages, firewall, SSH hardening, locale, databases, Docker). Needs no user account or GitHub access and is safe to re-run.
 - `bootstrap-common.sh`: runs `bootstrap-system.sh`, then the user-level setup (dotfiles, Node, CLI tools). Needs an SSH key registered on GitHub.
-- `bootstrap-devbox.sh`: runs `bootstrap-common.sh`, then the devbox extras.
+- `bootstrap-devbox.sh`: runs `bootstrap-common.sh`, then the devbox extras (earlyoom, swap, GitHub CLI login, Playwright MCP).
+- `bootstrap-wsl2.sh`: WSL2 setup (`wsl.conf`, systemd check), then runs `bootstrap-common.sh`.
+- `bootstrap-optional.sh`: packages not installed by default (PyPy, Google Cloud CLI, Azure CLI).
+- `install-playwright-mcp.sh`: Playwright MCP server for Claude Code, run by `bootstrap-devbox.sh`.
 
 ### WSL2 Ubuntu
 
-Based on the [WSL install guide](https://docs.microsoft.com/en-us/windows/wsl/install).
+Based on the [WSL install guide](https://learn.microsoft.com/en-us/windows/wsl/install). GUI apps work out of the box through WSLg, so no X server is needed.
 
-1. Open PowerShell as Administrator and run the following commands:  
-  `wsl --update` to make sure you're running the latest version  
-  `wsl --version` to test you have latest version  
-  `wsl --install`  
-  Note: if installing for another (second non-admin) user you must open PowerShell in normal mode (not as Administrator) and run `wsl --install -d Ubuntu` instead (this may also work for the first user who is admin and if so would be preferred installation method).  
-
-1. Install Windows Terminal from Microsoft Store and set following settings:
-    - Startup -> Default profile -> Ubuntu
-    - Ubuntu -> Starting directory -> `~` (this should be default nowadays)
-
+1. In PowerShell, install WSL and Ubuntu: `wsl --install -d Ubuntu` (or `wsl --update` if WSL is already installed)
+1. Set Ubuntu as the default profile in Windows Terminal (Settings -> Startup -> Default profile)
 1. Put ssh keyfiles and configs to `~/.ssh` directory: `tar xvf ssh-keys.tar.gz`
 1. Clone dev-server repository: `git clone git@github.com:samuliasmala/dev-server.git`
-1. Run `./dev-server/bootstrap-wsl2.sh`
-1. Install Docker [Docker Desktop WSL 2 backend](https://docs.docker.com/docker-for-windows/wsl/)
-   - If installing for other than Administrator, add Windows user to docker-users group by running following command in PowerShell as Administrator after installation:  
-   `net localgroup docker-users "your-user-id from C:\Users" /ADD`
-1. Add Ubuntu user to Docker group to avoid the use of sudo: `sudo usermod -aG docker $USER`
-1. Install [VcXsrv Windows X Server](https://sourceforge.net/projects/vcxsrv/)
-1. Enable VS Code Backup and sync by logging in (under gear icon) with GitHub account
+1. Run `./dev-server/bootstrap-wsl2.sh`. If it reports that systemd is not running, run `wsl --shutdown` in PowerShell, reopen Ubuntu and run the script again
+1. Run `wsl --shutdown` in PowerShell and reopen Ubuntu to apply the mount options, new `PATH` and `docker` group
+1. Enable VS Code Settings Sync by signing in (under the gear icon) with a GitHub account

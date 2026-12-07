@@ -1,26 +1,27 @@
 #!/bin/bash
 # Script to create a devbox development environment on Ubuntu
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 if [ ! -f ~/.config/github.pat ]; then
   echo "Error: ~/.config/github.pat not found."
   echo ""
   echo "To create a GitHub fine-grained personal access token:"
-  echo "  1. Go to https://github.com/settings/tokens?type=beta"
-  echo "  2. Click 'Generate new token'"
-  echo "  3. Set a name, resource owner (kuura-health organization) and expiration"
-  echo "  4. Repository access: select 'All repositories' (or specific ones if preferred)"
-  echo "  5. Under 'Repository permissions', enable:"
+  echo "  1. Go to https://github.com/settings/personal-access-tokens/new"
+  echo "  2. Set a name, resource owner (kuura-health organization) and expiration"
+  echo "  3. Repository access: select 'All repositories' (or specific ones if preferred)"
+  echo "  4. Under 'Repository permissions', enable:"
   echo "     - Contents: Read and write"
   echo "     - Pull requests: Read and write"
   echo "     - Issues: Read and write"
   echo "     - Metadata: Read-only (selected automatically)"
-  echo "  6. Click 'Generate token' and copy the token"
-  echo "  7. Save it to ~/.config/github.pat:"
+  echo "  5. Click 'Generate token' and copy the token"
+  echo "  6. Save it to ~/.config/github.pat:"
   echo "     mkdir -p ~/.config && echo 'github_pat_...' > ~/.config/github.pat && chmod 600 ~/.config/github.pat"
   exit 1
 fi
 
-bash bootstrap-common.sh || exit 1
+bash "$SCRIPT_DIR/bootstrap-common.sh" || exit 1
 
 # Proactively handle out-of-memory situations. Not systemd-oomd: it only
 # watches user@.service cgroups, and dev work runs under session-*.scope.
@@ -49,4 +50,4 @@ sudo sysctl vm.swappiness=10
 echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-swappiness.conf
 
 # Give Claude Code a browser (see script for the nvm/PATH caveats)
-bash install-playwright-mcp.sh
+bash "$SCRIPT_DIR/install-playwright-mcp.sh"
