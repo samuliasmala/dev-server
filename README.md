@@ -9,40 +9,6 @@ The first thing to do is to clone this repository to get access to scripts:
 git clone https://github.com/samuliasmala/dev-server.git
 ```
 
-Note: Following error when executing `psql` commands is caused by postgres user not having `x` permission to the working directory. It doesn't affect command result and it's fixed in PostgreSQL 16 (included in Ubuntu 24.04). For more information see [this answer](https://unix.stackexchange.com/questions/229069/could-not-change-directory-to-home-corey-scripts-permission-denied/773032#773032).
-
-```
-could not change directory to "/home/asmala": Permission denied
-```
-
-### Server
-Run following commands as root from dev-server directory, e.g., `/root/dev-server`
-
-```bash
-# Install packages and add pm user
-./server/root-bootstrap.sh
-# Add regular user (samuli)
-./server/root-add-user.sh
-# Bootstrap regular and pm users
-sudo -u samuli server/user-bootstrap.sh
-sudo -u pm server/user-bootstrap.sh
-# Add public key for ssh access
-cat server/id_rsa.pub >> $(sudo -u samuli bash -c 'echo $HOME')/.ssh/authorized_keys
-cat server/id_rsa.pub >> $(sudo -u pm bash -c 'echo $HOME')/.ssh/authorized_keys
-# Change Postgres password for kuura
-sudo -u postgres psql -c "ALTER USER kuura WITH ENCRYPTED PASSWORD 'new_password';"
-# Disable ssh login using password
-sudoedit /etc/ssh/sshd_config 
-# Uncomment/add "PasswordAuthentication no" row
-sudo systemctl reload sshd
-```
-
-Then do following steps (should be added to script at some point)
-- Add `admin` user (gets automatically sudo rights from admin group)
-- Add `admin` user to `adm` group so Apache logs can be accessed
-- Add log rotation config to `/etc/logrotate.d/pm2` (example in `configs/logrotate`)
-
-
 ### Multipass dev server
 
 A local Ubuntu VM created with [Multipass](https://canonical.com/multipass). `cloud-init.yaml` creates the `asmala` user (no SSH keys), clones this repository and runs `bootstrap-system.sh` on first boot.
@@ -118,12 +84,6 @@ Give `cloud-init.yaml` as user data when creating the server. `asmala` gets no S
 - `bootstrap-system.sh`: system-level setup (packages, firewall, SSH hardening, locale, databases, Docker). Needs no user account or GitHub access and is safe to re-run.
 - `bootstrap-common.sh`: runs `bootstrap-system.sh`, then the user-level setup (dotfiles, Node, CLI tools). Needs an SSH key registered on GitHub.
 - `bootstrap-devbox.sh`: runs `bootstrap-common.sh`, then the devbox extras.
-
-### Real Ubuntu
-
-- Put ssh keyfiles and configs to `~/.ssh` directory: `tar xvf ssh-keys.tar.gz`
-- Clone dev-server repository: `git clone git@github.com:samuliasmala/dev-server.git`
-- Run `bootstrap-ubuntu.sh`
 
 ### WSL2 Ubuntu
 
